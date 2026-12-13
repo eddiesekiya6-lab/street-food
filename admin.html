@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Street Food | Manager Dashboard</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+    <!-- MANAGER LOGIN -->
+    <section id="login-section" class="login-section">
+
+        <div class="login-card">
+            <h1>STREET<span>FOOD.</span></h1>
+            <p>Manager Dashboard</p>
+
+            <form id="login-form">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" required placeholder="Enter your email">
+
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="Enter your password">
+
+                <button type="submit">Login</button>
+
+                <p id="login-error"></p>
+            </form>
+        </div>
+
+    </section>
+
+
+    <!-- MANAGER DASHBOARD -->
+    <section id="dashboard-section" hidden>
+
+        <header class="dashboard-header">
+            <h2>STREET<span>FOOD.</span></h2>
+
+            <div>
+                <span>Manager Panel</span>
+                <button id="logout-btn">Logout</button>
+            </div>
+        </header>
+
+        <main class="dashboard-container">
+
+            <div class="welcome">
+                <h1>Dashboard</h1>
+                <p>Manage your restaurant menu and food items.</p>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>Total Menu Items</h3>
+                    <p id="total-items">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Available Items</h3>
+                    <p id="available-items">0</p>
+                </div>
+            </div>
+
+
+            <!-- ADD FOOD ITEM -->
+            <section class="management-section">
+
+                <h2 id="form-heading">Add New Food Item</h2>
+
+                <form id="menu-form">
+
+                    <input type="hidden" id="item-id">
+
+                    <label for="food-name">Food Name</label>
+                    <input type="text" id="food-name" required placeholder="e.g. Chicken Burger">
+
+                    <label for="food-category">Category</label>
+                    <select id="food-category" required>
+                        <option value="burgers">Burgers</option>
+                        <option value="chicken">Chicken</option>
+                        <option value="shawarma">Shawarma</option>
+                        <option value="fast-food">Fast Food</option>
+                        <option value="sides">Sides</option>
+                        <option value="drinks">Drinks</option>
+                        <option value="pizza">Pizza</option>
+                    </select>
+
+                    <label for="food-price">Price (MWK)</label>
+                    <input type="number" id="food-price" required min="1" placeholder="8500">
+
+                    <label for="food-description">Description</label>
+                    <textarea id="food-description" placeholder="Describe the food item"></textarea>
+
+                    <div class="form-group">
+                        <label for="food-image">Upload Food Image</label>
+                        <input type="file" id="food-image" accept="image/*">
+                        <small>Select a food image from your computer.</small>
+                    </div>
+                    <label class="availability-label">
+                        <input type="checkbox" id="food-available" checked>
+                        Available for customers
+                    </label>
+
+                    <button type="submit" id="save-item-btn">
+                        Add Food Item
+                    </button>
+
+                    <button type="button" id="cancel-edit-btn" hidden>
+                        Cancel Editing
+                    </button>
+
+                    <p id="form-message"></p>
+
+                </form>
+
+            </section>
+
+
+            <!-- MENU MANAGEMENT -->
+            <section class="management-section">
+
+                <h2>Manage Menu</h2>
+
+                <div id="admin-menu-list">
+                    <p>Loading menu items...</p>
+                </div>
+
+            </section>
+
+        </main>
+
+    </section>
+
+
+    <script type="module" src="admin.js"></script>
+
+</body>
+
+</html>

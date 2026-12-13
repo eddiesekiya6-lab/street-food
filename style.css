@@ -699,3 +699,17 @@ html {
         transform: translateY(0);
     }
 }
+/* ADMIN LOGIN LINK */
+
+.admin-login-link {
+    color: #222;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    margin-left: 15px;
+    transition: 0.3s;
+}
+
+.admin-login-link:hover {
+    color: #f5a623;
+}

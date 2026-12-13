@@ -1,25 +1,116 @@
+import { db } from "./firebase.js";
 
+import {
+    collection,
+    getDocs
+} from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
 // ===================================
 // FOOD CATEGORY FILTERS
 // ===================================
 
 const filterButtons = document.querySelectorAll(".filter-btn");
-const menuCards = document.querySelectorAll(".menu-card");
+const menuGrid = document.getElementById("menu-grid");
 
+let menuItems = [];
+let selectedCategory = "all";
+
+// ===================================
+// LOAD MENU ITEMS FROM FIREBASE
+// ===================================
+
+async function loadMenu() {
+    try {
+        const menuSnapshot = await getDocs(collection(db, "menuItems"));
+
+        menuItems = [];
+
+        menuSnapshot.forEach((doc) => {
+            const item = {
+                id: doc.id,
+                ...doc.data()
+            };
+
+            if (item.available === true) {
+                menuItems.push(item);
+            }
+        });
+
+        displayMenu();
+
+    } catch (error) {
+        console.error("Error loading menu:", error);
+
+        menuGrid.innerHTML = `
+            <p>Unable to load the menu. Please try again later.</p>
+        `;
+    }
+}
+
+
+// ===================================
+// DISPLAY MENU ITEMS
+// ===================================
+
+function displayMenu() {
+    menuGrid.innerHTML = "";
+
+    const filteredItems = menuItems.filter(item => {
+        return selectedCategory === "all" ||
+            item.category.toLowerCase() === selectedCategory;
+    });
+
+    if (filteredItems.length === 0) {
+        menuGrid.innerHTML = "<p>No food items available in this category.</p>";
+        return;
+    }
+
+    filteredItems.forEach(item => {
+        const card = document.createElement("article");
+
+        card.className = "menu-card";
+        card.dataset.category = item.category.toLowerCase();
+
+        const image = document.createElement("img");
+        image.src = item.image;
+        image.alt = item.name;
+
+        const cardInfo = document.createElement("div");
+        cardInfo.className = "card-info";
+
+        const heading = document.createElement("h3");
+        heading.textContent = item.name;
+
+        const description = document.createElement("p");
+        description.textContent = item.description || "";
+
+        const price = document.createElement("span");
+        price.className = "price";
+        price.textContent = formatMoney(Number(item.price));
+
+        const button = document.createElement("button");
+        button.className = "add-to-cart";
+        button.textContent = "Add to Cart";
+        button.dataset.name = item.name;
+        button.dataset.price = item.price;
+
+        cardInfo.append(heading, description, price, button);
+        card.append(image, cardInfo);
+
+        menuGrid.appendChild(card);
+    });
+}
 filterButtons.forEach(button => {
     button.addEventListener("click", () => {
-        const category = button.dataset.category;
 
-        filterButtons.forEach(btn => btn.classList.remove("active"));
+        selectedCategory = button.dataset.category;
+
+        filterButtons.forEach(btn => {
+            btn.classList.remove("active");
+        });
+
         button.classList.add("active");
 
-        menuCards.forEach(card => {
-            const matches =
-                category === "all" ||
-                card.dataset.category === category;
-
-            card.classList.toggle("hidden", !matches);
-        });
+        displayMenu();
     });
 });
 
@@ -133,18 +224,21 @@ function displayCart() {
     saveCart();
 }
 
-
 // ===================================
 // ADD TO CART BUTTONS
 // ===================================
 
-document.querySelectorAll(".add-to-cart").forEach(button => {
-    button.addEventListener("click", () => {
-        const name = button.dataset.name;
-        const price = Number(button.dataset.price);
+menuGrid.addEventListener("click", event => {
 
-        addToCart(name, price);
-    });
+    const button = event.target.closest(".add-to-cart");
+
+    if (!button) return;
+
+    const name = button.dataset.name;
+    const price = Number(button.dataset.price);
+
+    addToCart(name, price);
+
 });
 
 
@@ -279,3 +373,4 @@ if (menuToggle && navLinks) {
 // ===================================
 
 displayCart();
+loadMenu();
