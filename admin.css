@@ -1,39 +1,73 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-body {
-    font-family: 'Poppins', Arial, sans-serif;
-    background: #f4f6f9;
-    color: #222;
+:root {
+    --dark: #171717;
+    --orange: #f5a623;
+    --background: #f5f6f8;
+    --white: #ffffff;
+    --text: #222;
+    --muted: #777;
+    --border: #eeeeee;
 }
 
-button,
-input,
-select,
-textarea {
+body {
+    font-family: 'Poppins', Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, select, textarea {
     font: inherit;
 }
 
-/* BRAND */
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-weight: 600;
+    transition: 0.2s;
+}
 
-h1 span,
-h2 span {
-    color: #f5a623;
+button:hover {
+    opacity: 0.88;
+}
+
+h1 span, h2 span {
+    color: var(--orange);
+}
+
+/* VISIBILITY */
+
+#login-section[hidden],
+#dashboard-section[hidden] {
+    display: none !important;
+}
+
+#login-section:not([hidden]) {
+    display: flex;
+    min-height: 100vh;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+}
+
+#dashboard-section:not([hidden]) {
+    display: block;
 }
 
 /* LOGIN */
 
 .login-section {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: #171717;
+    background: radial-gradient(circle at top left, #333, #171717 65%);
 }
 
 .login-card {
@@ -41,8 +75,8 @@ h2 span {
     width: 100%;
     max-width: 420px;
     padding: 40px;
-    border-radius: 12px;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.2);
 }
 
 .login-card h1 {
@@ -52,7 +86,7 @@ h2 span {
 
 .login-card > p {
     text-align: center;
-    color: #777;
+    color: var(--muted);
     margin: 8px 0 30px;
 }
 
@@ -64,21 +98,17 @@ form label {
     margin: 16px 0 7px;
 }
 
-input,
-select,
-textarea {
+input, select, textarea {
     width: 100%;
     padding: 13px;
     border: 1px solid #ddd;
-    border-radius: 7px;
+    border-radius: 8px;
     outline: none;
     background: white;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
-    border-color: #f5a623;
+input:focus, select:focus, textarea:focus {
+    border-color: var(--orange);
 }
 
 textarea {
@@ -86,43 +116,34 @@ textarea {
     resize: vertical;
 }
 
-button {
-    cursor: pointer;
-    border: none;
-    border-radius: 7px;
-    padding: 13px 18px;
-    font-weight: 600;
-    transition: 0.2s;
-}
-
-button:hover {
-    opacity: 0.88;
-}
-
 #login-form button,
 #save-item-btn {
     width: 100%;
-    background: #f5a623;
-    color: #171717;
+    background: var(--orange);
+    color: var(--dark);
     margin-top: 20px;
 }
 
-#login-error,
-#form-message {
+#login-error, #form-message {
     margin-top: 12px;
     font-size: 14px;
 }
 
-/* DASHBOARD HEADER */
+/* HEADER */
 
 .dashboard-header {
-    background: #171717;
+    background: var(--dark);
     color: white;
     padding: 20px 5%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 15px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.dashboard-header h2 {
+    font-size: 24px;
 }
 
 .dashboard-header > div {
@@ -132,28 +153,29 @@ button:hover {
 }
 
 #logout-btn {
-    background: #f5a623;
-    color: #171717;
+    background: var(--orange);
+    color: var(--dark);
 }
 
-/* MAIN DASHBOARD */
+/* DASHBOARD */
 
 .dashboard-container {
-    width: 90%;
-    max-width: 1200px;
-    margin: 40px auto;
+    width: 92%;
+    max-width: 1350px;
+    margin: 35px auto;
 }
 
 .welcome {
-    margin-bottom: 30px;
+    margin-bottom: 28px;
 }
 
 .welcome h1 {
     font-size: 30px;
+    font-weight: 700;
 }
 
 .welcome p {
-    color: #777;
+    color: var(--muted);
     margin-top: 5px;
 }
 
@@ -162,25 +184,27 @@ button:hover {
 .dashboard-stats {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    gap: 22px;
     margin-bottom: 30px;
 }
 
 .stat-card {
     background: white;
     padding: 25px;
-    border-radius: 10px;
-    border-left: 5px solid #f5a623;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--orange);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
 }
 
 .stat-card h3 {
-    font-size: 15px;
-    color: #777;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 500;
 }
 
 .stat-card p {
-    font-size: 30px;
+    font-size: 32px;
     font-weight: 700;
     margin-top: 10px;
 }
@@ -189,13 +213,15 @@ button:hover {
 
 .management-section {
     background: white;
-    padding: 30px;
-    border-radius: 10px;
-    margin-bottom: 30px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    padding: 28px;
+    border-radius: 14px;
+    margin-bottom: 28px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
 }
 
 .management-section h2 {
+    font-size: 21px;
     margin-bottom: 20px;
 }
 
@@ -210,14 +236,77 @@ button:hover {
 }
 
 #cancel-edit-btn {
-    background: #ddd;
+    background: #e9e9e9;
     margin-top: 10px;
+}
+
+/* ORDER CARDS */
+
+.admin-order-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 18px;
+    background: #fff;
+    transition: 0.2s;
+}
+
+.admin-order-card:hover {
+    box-shadow: 0 5px 18px rgba(0,0,0,0.06);
+}
+
+.admin-order-card h3 {
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.admin-order-card h4 {
+    margin: 18px 0 8px;
+    font-size: 14px;
+}
+
+.admin-order-card p {
+    color: #666;
+    font-size: 14px;
+    margin: 7px 0;
+}
+
+.admin-order-card ul {
+    padding-left: 22px;
+    color: #555;
+    line-height: 1.9;
+    font-size: 14px;
+}
+
+.admin-order-card select {
+    max-width: 220px;
+    margin-top: 8px;
+}
+
+.admin-order-card label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+.admin-order-card > h3:nth-of-type(2) {
+    color: #171717;
+    margin-top: 15px;
+    font-size: 20px;
+}
+
+/* MENU ITEMS */
+
+#admin-menu-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
 }
 
 /* MOBILE */
 
-@media (max-width: 600px) {
-
+@media (max-width: 650px) {
     .dashboard-header {
         flex-direction: column;
         align-items: flex-start;
@@ -244,40 +333,93 @@ button:hover {
     .login-card {
         padding: 25px;
     }
-}
-/* CONTROL SECTION VISIBILITY */
 
-#login-section[hidden],
-#dashboard-section[hidden] {
-    display: none !important;
+    .admin-order-card {
+        padding: 17px;
+    }
 }
 
-#login-section:not([hidden]),
-#dashboard-section:not([hidden]) {
-    display: block;
-}
-/* Professional login page background */
-body {
-    background: radial-gradient(circle at top left, #333333, #171717 65%);
-    min-height: 100vh;
+/* COMPACT ORDER CARDS */
+
+.admin-order-card {
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    box-shadow: none;
 }
 
-/* Centre the login card */
-#login-section:not([hidden]) {
-    display: flex;
-    min-height: 100vh;
-    justify-content: center;
-    align-items: center;
-    padding: 25px;
+.admin-order-card h3 {
+    font-size: 15px;
+    margin-bottom: 7px;
 }
 
-/* Keep the dashboard layout normal */
-#dashboard-section:not([hidden]) {
-    display: block;
+.admin-order-card h4 {
+    margin: 10px 0 5px;
 }
 
-/* Hide inactive sections */
-#login-section[hidden],
-#dashboard-section[hidden] {
-    display: none !important;
+.admin-order-card p {
+    font-size: 13px;
+    margin: 4px 0;
 }
+
+.admin-order-card ul {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.admin-order-card > h3:nth-of-type(2) {
+    font-size: 16px;
+    margin-top: 8px;
+}
+
+.admin-order-card label {
+    margin-top: 8px;
+}
+
+.admin-order-card select {
+    padding: 9px;
+    max-width: 180px;
+}
+
+/* COMPACT ORDER CARDS */
+
+.admin-order-card {
+    padding: 15px 18px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.admin-order-card h3 {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.admin-order-card h4 {
+    margin: 10px 0 5px;
+}
+
+.admin-order-card p,
+.admin-order-card ul {
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.admin-order-card ul {
+    margin-bottom: 8px;
+}
+
+.admin-order-card label {
+    margin-top: 8px;
+}
+
+.admin-order-card select {
+    padding: 9px;
+    max-width: 180px;
+}
+
+.admin-order-card > h3:nth-of-type(2) {
+    font-size: 17px;
+    margin-top: 8px;
+}
+

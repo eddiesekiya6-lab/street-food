@@ -1,11 +1,12 @@
+const RESTAURANT_WHATSAPP = "265896917009";
 import { db } from "./firebase.js";
 
 import {
     collection,
-    getDocs
+    getDocs,
+    addDoc,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
-// ===================================
-// FOOD CATEGORY FILTERS
 // ===================================
 
 const filterButtons = document.querySelectorAll(".filter-btn");
@@ -276,13 +277,15 @@ cartItems.addEventListener("click", event => {
 });
 
 
+
+
 // ===================================
-// WHATSAPP CHECKOUT
+// WHATSAPP CHECKOUT & SAVE ORDER
 // ===================================
 
 const checkoutBtn = document.getElementById("checkout-btn");
 
-checkoutBtn.addEventListener("click", function () {
+checkoutBtn.addEventListener("click", async function () {
 
     if (cart.length === 0) {
         alert("Your cart is empty!");
@@ -299,40 +302,86 @@ checkoutBtn.addEventListener("click", function () {
         return;
     }
 
-    const restaurantNumber = "265896917009";
+    const orderItems = cart.map(item => ({
+        name: item.name,
+        price: Number(item.price),
+        quantity: Number(item.quantity),
+        subtotal: Number(item.price) * Number(item.quantity)
+    }));
 
-    let message = `*NEW FOOD ORDER*\n\n`;
-    message += `*Customer:* ${name}\n`;
-    message += `*Phone:* ${phone}\n`;
-    message += `*Order Type:* ${orderType}\n`;
+    const total = orderItems.reduce((sum, item) => {
+        return sum + item.subtotal;
+    }, 0);
 
-    if (location) {
-        message += `*Location:* ${location}\n`;
+    const order = {
+        customerName: name,
+        customerPhone: phone,
+        orderType: orderType,
+        location: location,
+        items: orderItems,
+        total: total,
+        paymentMethod: "Cash",
+        paymentStatus: "Pending",
+        orderStatus: "New",
+        createdAt: serverTimestamp()
+    };
+
+    try {
+
+        checkoutBtn.disabled = true;
+        checkoutBtn.textContent = "Saving Order...";
+
+        // SAVE ORDER TO FIRESTORE
+        const orderRef = await addDoc(collection(db, "orders"), order);
+
+        // CREATE WHATSAPP MESSAGE
+        let message = `*NEW FOOD ORDER*\n\n`;
+        message += `*Order ID:* ${orderRef.id}\n`;
+        message += `*Customer:* ${name}\n`;
+        message += `*Phone:* ${phone}\n`;
+        message += `*Order Type:* ${orderType}\n`;
+
+        if (location) {
+            message += `*Location:* ${location}\n`;
+        }
+
+        message += `*Payment:* Cash (Pending)\n`;
+        message += `\n*ORDER ITEMS:*\n`;
+
+        orderItems.forEach((item, index) => {
+            message += `\n${index + 1}. ${item.name}\n`;
+            message += `   Quantity: ${item.quantity}\n`;
+            message += `   Price: MWK ${item.subtotal.toLocaleString()}\n`;
+        });
+
+        message += `\n*TOTAL: MWK ${total.toLocaleString()}*`;
+
+        const whatsappURL =
+            `https://wa.me/${RESTAURANT_WHATSAPP}?text=${encodeURIComponent(message)}`;
+
+        window.open(whatsappURL, "_blank");
+
+        alert("Your order has been saved successfully!");
+
+        // CLEAR CART AFTER SUCCESSFUL SAVE
+        cart = [];
+        displayCart();
+
+    } catch (error) {
+
+        console.error("Error saving order:", error);
+        alert("We couldn't save your order. Please try again.");
+
+    } finally {
+
+        checkoutBtn.disabled = false;
+        checkoutBtn.textContent = "Proceed to Checkout";
+
     }
 
-    message += `\n*ORDER ITEMS:*\n`;
-
-    let total = 0;
-
-    cart.forEach((item, index) => {
-
-        const subtotal = item.price * item.quantity;
-        total += subtotal;
-
-        message += `\n${index + 1}. ${item.name}\n`;
-        message += `   Quantity: ${item.quantity}\n`;
-        message += `   Price: MWK ${subtotal.toLocaleString()}\n`;
-
-    });
-
-    message += `\n*TOTAL: MWK ${total.toLocaleString()}*`;
-
-    const whatsappURL =
-        `https://wa.me/${restaurantNumber}?text=${encodeURIComponent(message)}`;
-
-    window.open(whatsappURL, "_blank");
-
 });
+
+
 
 
 // ===================================

@@ -28,6 +28,7 @@ const loginError = document.getElementById("login-error");
 
 const menuForm = document.getElementById("menu-form");
 const menuList = document.getElementById("admin-menu-list");
+const ordersList = document.getElementById("admin-orders-list");
 
 const totalItems = document.getElementById("total-items");
 const availableItems = document.getElementById("available-items");
@@ -92,6 +93,7 @@ onAuthStateChanged(auth, async (user) => {
         dashboardSection.hidden = false;
 
         await loadAdminMenu();
+        await loadAdminOrders();
 
     } else {
 
@@ -188,6 +190,129 @@ async function loadAdminMenu() {
         console.error("Menu loading error:", error);
         menuList.textContent =
             "Unable to load menu items. Check permissions.";
+    }
+}
+
+
+// ===================================
+// LOAD CUSTOMER ORDERS
+// ===================================
+
+async function loadAdminOrders() {
+
+    ordersList.textContent = "Loading customer orders...";
+
+    try {
+
+        const snapshot = await getDocs(collection(db, "orders"));
+
+        ordersList.innerHTML = "";
+
+        if (snapshot.empty) {
+            ordersList.textContent = "No customer orders yet.";
+            return;
+        }
+
+        snapshot.forEach((orderDoc) => {
+
+            const order = orderDoc.data();
+
+            const card = document.createElement("div");
+            card.className = "admin-order-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = `Order #${orderDoc.id}`;
+
+            const customer = document.createElement("p");
+            customer.textContent = `Customer: ${order.customerName}`;
+
+            const phone = document.createElement("p");
+            phone.textContent = `Phone: ${order.customerPhone}`;
+
+            const orderType = document.createElement("p");
+            orderType.textContent = `Order Type: ${order.orderType}`;
+
+            const itemsHeading = document.createElement("h4");
+            itemsHeading.textContent = "Ordered Items";
+
+            const itemsList = document.createElement("ul");
+
+            (order.items || []).forEach(item => {
+                const li = document.createElement("li");
+                li.textContent =
+                    `${item.name} × ${item.quantity} — MWK ${Number(item.subtotal).toLocaleString("en-US")}`;
+
+                itemsList.appendChild(li);
+            });
+
+            const total = document.createElement("h3");
+            total.textContent =
+                `Total: MWK ${Number(order.total).toLocaleString("en-US")}`;
+
+            const payment = document.createElement("p");
+            payment.textContent =
+                `Payment: ${order.paymentMethod} (${order.paymentStatus})`;
+
+            const statusLabel = document.createElement("label");
+            statusLabel.textContent = "Order Status: ";
+
+            const statusSelect = document.createElement("select");
+
+            ["New", "Preparing", "Ready", "Completed", "Cancelled"]
+                .forEach(status => {
+
+                    const option = document.createElement("option");
+                    option.value = status;
+                    option.textContent = status;
+
+                    statusSelect.appendChild(option);
+                });
+
+            statusSelect.value = order.orderStatus || "New";
+
+            statusSelect.addEventListener("change", async () => {
+
+                try {
+
+                    await updateDoc(doc(db, "orders", orderDoc.id), {
+                        orderStatus: statusSelect.value
+                    });
+
+                    alert("Order status updated!");
+
+                } catch (error) {
+
+                    console.error("Order update error:", error);
+                    alert("Could not update order status.");
+
+                    statusSelect.value = order.orderStatus || "New";
+                }
+            });
+
+            statusLabel.appendChild(statusSelect);
+
+            card.append(
+                heading,
+                customer,
+                phone,
+                orderType,
+                itemsHeading,
+                itemsList,
+                total,
+                payment,
+                statusLabel
+            );
+
+            ordersList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Orders loading error:", error);
+
+        ordersList.textContent =
+            "Unable to load orders. Check Firestore permissions.";
     }
 }
 
